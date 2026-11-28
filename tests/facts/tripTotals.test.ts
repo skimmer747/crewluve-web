@@ -37,6 +37,13 @@ describe('a trip’s totals (Stage 2 spec §4.8)', () => {
     expect(timeZonesCrossed([zoned('1', 'Asia/Kolkata', 'Asia/Dubai'), zoned('2', 'Asia/Dubai', 'Asia/Kolkata')])).toBe(3)
   })
 
+  it('counts the shorter way round the clock across the date line', () => {
+    // UTC−10 to UTC+11: 21 hours on the clock, 3 the way the plane flies.
+    expect(timeZonesCrossed([zoned('1', 'Pacific/Honolulu', 'Australia/Sydney')])).toBe(3)
+    // UTC+9 to UTC−9.
+    expect(timeZonesCrossed([zoned('1', 'Asia/Tokyo', 'America/Anchorage')])).toBe(6)
+  })
+
   it('adds nothing for a flight with an unknown zone', () => {
     expect(timeZonesCrossed([zoned('1', 'America/New_York', null)])).toBe(0)
   })

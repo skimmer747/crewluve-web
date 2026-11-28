@@ -25,16 +25,18 @@ const sunsetsBy = (legs: MapLeg[], t: number, events: SunEventsByLeg) =>
   legs.reduce((count, leg) => count + (events[leg.id] ?? []).filter((e) => e.kind === 'sunset' && e.time <= t).length, 0)
 
 /**
- * Each flight's change in UTC offset as a positive number, summed in minutes and rounded to the nearest hour at the
- * end. A flight with an unknown time zone at either end adds nothing. Across the date line that's the change in offset,
- * not the zones flown over: Tokyo to Anchorage counts 18.
+ * Each flight's change in UTC offset, the shorter way round the clock, summed in minutes and rounded to the nearest
+ * hour at the end. A flight with an unknown time zone at either end adds nothing. Across the date line that's the zones
+ * the plane flies over, not the jump on the clock: Honolulu to Sydney counts 3, not 21, and Tokyo to Anchorage 6.
  */
 export function timeZonesCrossed(legs: MapLeg[]): number {
+  const day = 24 * 60
   const minutes = legs.filter((l) => l.kind === 'flight').reduce((sum, leg) => {
     const from = leg.origin.timeZone
     const to = leg.destination.timeZone
     if (!from || !to) return sum
-    return sum + Math.abs(zoneOffsetMinutes(leg.end, to) - zoneOffsetMinutes(leg.start, from))
+    const change = Math.abs(zoneOffsetMinutes(leg.end, to) - zoneOffsetMinutes(leg.start, from)) % day
+    return sum + Math.min(change, day - change)
   }, 0)
   return Math.round(minutes / 60)
 }
